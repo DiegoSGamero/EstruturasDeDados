@@ -4,6 +4,8 @@ Uma lista encadeada é uma estrutura de dados composta por nós (ou células), o
 
 celula *lst; -- declarando um lst que é um ponteiro para uma struct celula. lst->seg acessa o campo seg (ou seja, o próximo) da célula que lst aponta.
 
+(em C, a função main retorna um valor inteiro, então não esquecer de colocar o return 0)
+
 definição de uma célula/nó:
 
 typedef struct celula {
@@ -11,7 +13,7 @@ typedef struct celula {
     struct celula *prox;    -- ponteiro para o prox nó. Aqui estamos dizendo: "o tipo do dado que esse campo guarda é struct celula", é onde fica o endereço da prox celula
 };
 
-O typedef define um tipo célula que poderá ser chamado depois, seria como uma classe? Não tem classes em C pq n é orientada, mas é um novo tipo, uma estrutura de dados composta, um paralelo de classe
+O typedef define um tipo célula que poderá ser chamado depois. Seria como uma classe? Não tem classes em C pq n é orientada, mas é um novo tipo, uma estrutura de dados composta, um paralelo de classe
 Poderia usar struct para definir uma classe, serve para agrupar vários dados em um mesmo tipo.
 
 O ponteiro é outra célula? Ele não é a célula em si, mas um ponteiro que leva até ela.
@@ -101,7 +103,7 @@ Esta função recebe um inteiro x e uma lista encadeada lst com cabeça - um pon
     return p;                                   // retorna o endereço onde está x
  }
 
-Na iteração, devemos sempre utilizar a condição de null, pois se ele verificar o conteúdo primeiro e for vazio, não vai conseguir acessar nada, dando o erro segfault.
+Na iteração, devemos sempre utilizar a condição de null primeiro, pois se ele verificar o conteúdo primeiro e for vazio, não vai conseguir acessar nada, dando o erro segfault.
 
 versão recursiva
 
@@ -112,6 +114,105 @@ célula *BuscaR (int x, célula *lst) {
     return lst->seg;
     return BuscaR (x, lst->seg);
 }
+
+
+-- Função de busca para lista sem cabeça
+
+célula *Busca(int x, célula *lst) {
+    célula *p = lst;                      //aqui já verificamos o conteúdo da célula para a qual o parametro aponta, com cabeça, verifica-se o conteúdo da célula para a qual o parametro aponta
+    while (p != NULL && p->conteúdo != x)
+        p = p->seg;
+    return p;  // Retorna a célula que contém x, ou NULL se não achou
+}
+
+p aponta para o proximo nó, p->seg aponta para o proximo do proximo
+
+-- Remoção de célula com cabeça
+
+a função recebe o endereço da célula anterior à que será removida, célula p de ponteiro *p (p->seg) e conteudo
+
+void Remove (célula *p) {
+ célula *lixo;    //ponteiro lixo declarado
+ lixo = p->seg;   //lixo aponta para a próxima célula que o ponteiro parametro aponta
+ p->seg = lixo->seg; //p passa a apontar para a célula que lixo estava apontando
+ free (lixo);
+ }
+
+supondo "c" a célula a ser removida aqui
+*p aponta para &b
+lixo aponta para &c, a próxima celula depois de b
+então p recebe o endereço seguinte do qual lixo aponta
+liberamos a memória em que lixo estava
+
+-- remoçao sem cabeça
+
+nesse caso, não temos um primeiro nó apontando pra lista, então não tem como seguir a mesma logica do caso com cabeça removendo a célula seguinte do endereço recebido como parametro. Temos que receber o conteúdo da celula a ser removida e um ponteiro para a lista como parametros para poder localizar a célula ou um ponteiro para o ponteiro para a lista e o ponteiro para a célula alvo.
+
+void Remove(célula **lst, célula *alvo) {
+    if (*lst == NULL || alvo == NULL) return;
+
+    // caso especial: alvo é a primeira célula
+    if (*lst == alvo) {
+        *lst = alvo->seg;
+        free(alvo);
+        return;
+    }
+
+    // caso geral: procurar célula anterior a 'alvo'
+    célula *p = *lst;
+    while (p->seg != NULL && p->seg != alvo)
+        p = p->seg;
+
+    if (p->seg == alvo) {
+        p->seg = alvo->seg;
+        free(alvo);
+    }
+}
+
+célula* RemoveSemCabeca(célula *lst, int x) {
+    célula *atual = lst;
+    célula *anterior = NULL;
+
+    while (atual != NULL && atual->conteúdo != x) {
+        anterior = atual;
+        atual = atual->seg;
+    }
+
+    if (atual == NULL)
+        return lst; // elemento não encontrado
+
+    if (anterior == NULL) {
+        // estamos removendo a primeira célula
+        lst = atual->seg;
+    } else {
+        anterior->seg = atual->seg;
+    }
+
+    free(atual);
+    return lst;
+}
+
+
+-- Função Insere
+
+Suponha que queremos inserir uma nova célula com conteúdo y entre a célula
+ apontada por p e a seguinte. É claro que isso só faz sentido se p for diferente
+ de NULL.
+ /* A função insere uma nova célula em uma lista encadeada
+ * entre a célula p e a seguinte (supõe-se que p != NULL).
+ * A nova célula terá conteúdo y. */
+
+ célula *nova = malloc(sizeof(célula)); -- aqui declaramos um ponteiro para a célula "nova" resevando um espaço na memória pra ela, tem que abrir o espaço pra alocar a celula
+
+ void  Insere (int y, célula *p) {
+    célula *nova;
+    nova = malloc (sizeof (célula));
+    nova->conteúdo = y;
+    nova->seg = p->seg;
+    p->seg = nova;
+ }
+
+
 
 
 -- 25/05
