@@ -136,7 +136,10 @@ void Remove (célula *p) {
  lixo = p->seg;   //lixo aponta para a próxima célula que o ponteiro parametro aponta
  p->seg = lixo->seg; //p passa a apontar para a célula que lixo estava apontando
  free (lixo);
- }
+}
+
+e se p->seg for null?
+    if (p == NULL || p->seg == NULL) return;   -- add essa primeira linha a função 
 
 supondo "c" a célula a ser removida aqui
 *p aponta para &b
@@ -193,24 +196,28 @@ célula* RemoveSemCabeca(célula *lst, int x) {
 }
 
 
--- Função Insere
+-- Função Insere com cabeça 
 
-Suponha que queremos inserir uma nova célula com conteúdo y entre a célula
- apontada por p e a seguinte. É claro que isso só faz sentido se p for diferente
- de NULL.
- /* A função insere uma nova célula em uma lista encadeada
- * entre a célula p e a seguinte (supõe-se que p != NULL).
+Suponha que queremos inserir uma nova célula com conteúdo y entre a célula apontada por p e a seguinte. É claro que isso só faz sentido se p for diferente de NULL.
+/* A função insere uma nova célula em uma lista encadeada entre a célula p e a seguinte (supõe-se que p != NULL).
  * A nova célula terá conteúdo y. */
 
- célula *nova = malloc(sizeof(célula)); -- aqui declaramos um ponteiro para a célula "nova" resevando um espaço na memória pra ela, tem que abrir o espaço pra alocar a celula
+ célula *nova = malloc(sizeof(célula)); -- aqui declaramos um ponteiro chamado nova que aponta para uma estrutura célula, resevando um espaço na memória heap pra ela, malloc retorna o endereço desse novo espaço na heap que é para onde nova aponta.
 
- void  Insere (int y, célula *p) {
+void  Insere (int y, célula *p) {
     célula *nova;
     nova = malloc (sizeof (célula));
     nova->conteúdo = y;
     nova->seg = p->seg;
     p->seg = nova;
- }
+}
+
+na sem cabeça nao da para inserir no primeiro indice.
+
+
+---- inserir sem cabeça  ------
+
+1. Eu pedi para inserir uma célula, nao disse que tinha um conteudo. 2. De onde vc tirou que *inicio é a primeira celula da lista? 
 
 
 
